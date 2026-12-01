@@ -170,7 +170,11 @@ class Bot:
                 and not self.churn_sell_pending and not self.churn_buy_pending
                 and self.filled_trades < pace_target(state.seq)
                 and held_qty > 0):
-            qty = CHURN_SELL_VALUE * 10 ** 13 // (close * 10 ** 6)
+            # Churn-sell qty from the hello scales (price_scale=5, qty_scale=8,
+            # quote_scale=6): value_quote = qty * close / 10**(8+5-6), so
+            # qty = sell_value * 10**7 // close. Same integer result as the
+            # old expanded form, written in the derived scale directly.
+            qty = CHURN_SELL_VALUE * 10 ** 7 // close
             if 0 < qty <= held_qty and state.value(SYMBOL, qty) >= BASE_STEP:
                 self.n_churn_sell += 1
                 sells.append({"side": "sell", "client_id": "cs%d" % self.n_churn_sell,
